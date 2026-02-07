@@ -15,14 +15,13 @@ public class InfixConditionalParselet implements InfixParselet {
     }
 
     public Expr parse(Parser parser, Expr lhs, Token token) {
-        Expr thenArm = parser.parseExpression();
+        Expr thenArm = parser.parseExpression(precedence);
         // Consume ':' token
         parser.match(TokenType.Colon);
-        Expr elseArm = parser.parseExpression();
+        Expr elseArm = parser.parseExpression(precedence);
         return new ConditionalExpr(lhs, thenArm, elseArm);
     }
 
-    @Override
     public int getPrecedence() {
         return precedence;
     }

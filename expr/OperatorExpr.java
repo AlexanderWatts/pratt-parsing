@@ -4,9 +4,9 @@ import token.Token;
 
 public class OperatorExpr implements Expr {
 
-    private Expr lhs;
-    private Token token;
-    private Expr rhs;
+    public Expr lhs;
+    public Token token;
+    public Expr rhs;
 
     public OperatorExpr(Expr lhs, Token token, Expr rhs) {
         this.lhs = lhs;

@@ -14,7 +14,7 @@ public class InfixBinaryOperatorParselet implements InfixParselet {
     }
 
     public Expr parse(Parser parser, Expr lhs, Token token) {
-        Expr rhs = parser.parseExpression();
+        Expr rhs = parser.parseExpression(precedence);
         return new OperatorExpr(lhs, token, rhs);
     }
 

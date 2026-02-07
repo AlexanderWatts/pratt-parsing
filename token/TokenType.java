@@ -2,6 +2,7 @@ package token;
 
 public enum TokenType {
     Name,
+    Eq,
     Plus,
     Minus,
     Star,

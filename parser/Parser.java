@@ -8,6 +8,7 @@ import java.util.Map;
 import parselet.InfixBinaryOperatorParselet;
 import parselet.InfixConditionalParselet;
 import parselet.InfixParselet;
+import parselet.PostfixOperatorParselet;
 import parselet.PrefixNameParselet;
 import parselet.PrefixOperatorParselet;
 import parselet.PrefixParselet;
@@ -18,11 +19,9 @@ public class Parser {
     private int index = 0;
     private final List<Token> tokens = new ArrayList<>(
         Arrays.asList(
-            new Token(TokenType.Name, "foo"),
-            new Token(TokenType.QuestionMark, "?"),
             new Token(TokenType.Bang, "!"),
-            new Token(TokenType.Name, "truth"),
-            new Token(TokenType.Colon, ":"),
+            new Token(TokenType.Name, "foo"),
+            new Token(TokenType.Star, "*"),
             new Token(TokenType.Name, "bar")
         )
     );
@@ -46,6 +45,14 @@ public class Parser {
         Map.entry(
             TokenType.QuestionMark,
             new InfixConditionalParselet(Precedence.CONDITIONAL)
+        ),
+        Map.entry(
+            TokenType.Bang,
+            new PostfixOperatorParselet(Precedence.POSTFIX)
+        ),
+        Map.entry(
+            TokenType.Eq,
+            new InfixBinaryOperatorParselet(Precedence.ASSIGNMENT)
         )
     );
     private final Map<TokenType, PrefixParselet> prefixParselets =
@@ -53,16 +60,28 @@ public class Parser {
             // foo
             Map.entry(TokenType.Name, new PrefixNameParselet()),
             // !foo
-            Map.entry(TokenType.Bang, new PrefixOperatorParselet()),
+            Map.entry(
+                TokenType.Bang,
+                new PrefixOperatorParselet(Precedence.PREFIX)
+            ),
             // +foo
-            Map.entry(TokenType.Plus, new PrefixOperatorParselet()),
+            Map.entry(
+                TokenType.Plus,
+                new PrefixOperatorParselet(Precedence.PREFIX)
+            ),
             // -foo
-            Map.entry(TokenType.Minus, new PrefixOperatorParselet()),
+            Map.entry(
+                TokenType.Minus,
+                new PrefixOperatorParselet(Precedence.PREFIX)
+            ),
             // ~foo
-            Map.entry(TokenType.Tilde, new PrefixOperatorParselet())
+            Map.entry(
+                TokenType.Tilde,
+                new PrefixOperatorParselet(Precedence.PREFIX)
+            )
         );
 
-    public Expr parseExpression() {
+    public Expr parseExpression(int precedence) {
         Token token = consume();
         PrefixParselet prefixParselet = prefixParselets.get(token.tokenType);
 
@@ -74,20 +93,13 @@ public class Parser {
 
         Expr lhs = prefixParselet.parse(this, token);
 
-        token = lookahead(0);
-        InfixParselet infixParselet = infixParselets.get(token.tokenType);
-
-        if (infixParselet == null) {
-            // No further expressions
-            // e.g. -a, foo, +a
-            return lhs;
+        while (precedence < getPrecedence()) {
+            token = consume();
+            InfixParselet infixParselet = infixParselets.get(token.tokenType);
+            lhs = infixParselet.parse(this, lhs, token);
         }
 
-        // Consume infix operator
-        consume();
-        System.out.println(current());
-
-        return infixParselet.parse(this, lhs, token);
+        return lhs;
     }
 
     public int getPrecedence() {
